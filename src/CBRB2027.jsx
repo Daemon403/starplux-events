@@ -107,7 +107,9 @@ function Nav({ theme, toggle }) {
   return (
     <div className="nav">
       <nav className="nav-in" aria-label="Main">
-        <a className="logo" href="#top"><i>✦</i>CBRB 2027</a>
+        <a className="logo" href="#top">
+          <img src="/STARPLUX logo icon.png" alt="CBRB 2027" />
+        </a>
         <a className="l" href="#ready">Focus areas</a>
         <a className="l" href="#experience">Experience</a>
         <a className="l" href="#faq">FAQ</a>
