@@ -327,7 +327,7 @@ function Experience() {
   const pauseAutoplay = () => {
     setUserPaused(true);
     clearTimeout(pauseTimerRef.current);
-    pauseTimerRef.current = setTimeout(() => setUserPaused(false), 7000);
+    pauseTimerRef.current = setTimeout(() => setUserPaused(false), 3000);
   };
 
   const selectExperience = (index) => {
