@@ -282,7 +282,6 @@ function Hero() {
             <div className="t-rows">
               <div><span>Venue</span><b>10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State</b></div>
               <div><span>Time</span><b>10 A.M</b></div>
-              <div><span>Format</span><b>Physical, with online options</b></div>
               <div><span>Registration</span><b>₦5,000</b></div>
             </div>
 
