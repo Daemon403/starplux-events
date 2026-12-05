@@ -1881,10 +1881,22 @@ footer b {
     max-height: 44px;
   }
 
-  .plogo.has-name img {
-    max-width: 48px;
-    max-height: 48px;
-  }
+/* Pal-J: crop the image to a square so the empty space is cut off */
+.plogo.has-name {
+  gap: 1px;
+}
+
+.plogo.has-name img {
+  flex: 0 0 auto;
+
+  width: 56px;
+  height: 56px;
+  max-width: none;
+  max-height: none;
+
+  object-fit: contain;
+  object-position: left center;
+}
 
 }
 
