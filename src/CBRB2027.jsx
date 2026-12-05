@@ -85,7 +85,7 @@ const AUDIENCE = [
 
 const FAQS = [
   ["What is CBRB?", "The Capacity Building Reinvention Bootcamp is a practical business growth and capacity-building programme organised by Smartscale to equip entrepreneurs and business owners with knowledge, tools and strategies for building sustainable businesses."],
-  ["When and where is it?", "26 January 2027 in Aba, Abia State, Nigeria. Venue details will be sent to registered participants."],
+  ["When and where is it?", "26 January 2027 at 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria. Further venue details will be sent to registered participants."],
   ["How much is registration?", "₦5,000 per participant."],
   ["Will there be online participation?", "The primary event is physical. Online participation is being explored for selected sessions and speakers. Details will be announced."],
   ["Who can attend?", "Startup founders, aspiring entrepreneurs, SME owners, established business owners, professionals and executives."],
@@ -546,7 +546,7 @@ export default function CBRB2027() {
             </p>
             <p>
               <b style={{ color: "#fff" }}>
-                26 January 2027, Aba, Abia State, Nigeria
+                26 January 2027, 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria
               </b>
             </p>
             <a className="btn light" href={REGISTER_URL}>
