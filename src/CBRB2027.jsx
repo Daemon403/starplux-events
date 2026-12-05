@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, Fragment } from "react";
 import "./cbrb-2027.css";
 
-const REGISTER_URL = "#register"; // Replace with your registration/payment link
+
+const PAYMENT_URL = "https://your-payment-portal.com/cbrb-2027";
+const REGISTRATION_ENDPOINT = "";
 
 const ICONS = {
   structure: "M3 3h7v7H3zM14 3h7v7h-7zM8.5 14h7v7h-7z",
@@ -86,7 +88,7 @@ const AUDIENCE = [
 
 const FAQS = [
   ["What is CBRB?", "The Capacity Building Reinvention Bootcamp is a practical business growth and capacity-building programme organised by Smartscale to equip entrepreneurs and business owners with knowledge, tools and strategies for building sustainable businesses."],
-  ["When and where is it?", "26 January 2027 at 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria. Further venue details will be sent to registered participants."],
+  ["When and where is it?", "25 January 2027 at 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria. Further venue details will be sent to registered participants."],
   ["How much is registration?", "₦5,000 per participant."],
   ["Will there be online participation?", "The primary event is physical. Online participation is being explored for selected sessions and speakers. Details will be announced."],
   ["Who can attend?", "Startup founders, aspiring entrepreneurs, SME owners, established business owners, professionals and executives."],
@@ -115,7 +117,7 @@ function useTheme() {
 }
 
 function Countdown() {
-  const target = new Date("2027-01-26T09:00:00+01:00").getTime();
+  const target = new Date("2027-01-25T09:00:00+01:00").getTime();
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -154,13 +156,13 @@ const NAV_LINKS = [
   ["#faq", "FAQ"],
 ];
 
-function Nav({ theme, toggle }) {
+function Nav({ theme, toggle, onRegister }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef(null);
 
   const close = () => setOpen(false);
 
-  // Close the mobile menu on Escape, outside tap, or when the screen grows
+  // Closes the mobile menu on Escape, outside tap, or when the screen grows
   useEffect(() => {
     if (!open) return;
 
@@ -209,9 +211,16 @@ function Nav({ theme, toggle }) {
             {theme === "dark" ? "☀" : "☾"}
           </button>
 
-          <a className="nav-register" href={REGISTER_URL} onClick={close}>
+          <button
+            type="button"
+            className="nav-register"
+            onClick={() => {
+              close();
+              onRegister();
+            }}
+          >
             Register
-          </a>
+          </button>
 
           {/* Mobile menu button (hidden on desktop) */}
           <button
@@ -244,7 +253,7 @@ function Nav({ theme, toggle }) {
 
 const d = (s) => ({ "--d": `${s}s` });
 
-function Hero() {
+function Hero({ onRegister }) {
   return (
     <header className="hero" id="top">
       <div className="wrap">
@@ -263,7 +272,7 @@ function Hero() {
             </p>
 
             <div className="cta-row rise" style={d(0.24)}>
-              <a className="btn" href={REGISTER_URL}>Register for ₦5,000</a>
+              <button type="button" className="btn" onClick={onRegister}>Register for ₦5,000</button>
               <a className="btn ghost" href="#ready">See what we cover</a>
             </div>
           </div>
@@ -287,7 +296,7 @@ function Hero() {
 
             <Countdown />
 
-            <a className="btn" href={REGISTER_URL}>Secure your place</a>
+            <button type="button" className="btn" onClick={onRegister}>Secure your place</button>
           </aside>
         </div>
       </div>
@@ -295,17 +304,7 @@ function Hero() {
   );
 }
 
-/*
- * EXPERIENCE SECTION
- *
- * - Autoplay starts only when the section scrolls into view.
- * - Desktop: the active tab and content panel change automatically.
- * - Mobile: the tab row also scrolls sideways to follow the active tab.
- * - Hovering (mouse) pauses; touch or keyboard interaction pauses for 7 seconds.
- * - Autoplay pauses when the browser tab is hidden.
- * - Works on touch devices: only touching the tab row pauses it, so
- *   scrolling the page past the section never stops the autoplay.
- */
+/*EXPERIENCE SECTION*/
 
 function Experience() {
   const [i, setI] = useState(0);
@@ -323,7 +322,7 @@ function Experience() {
   // Autoplay only runs when all of these are true
   const running = inView && !tabHidden && !hovering && !userPaused;
 
-  // Pause for 7s after a user interaction
+  // Pause for 3s after a user interaction
   const pauseAutoplay = () => {
     setUserPaused(true);
     clearTimeout(pauseTimerRef.current);
@@ -452,14 +451,255 @@ function Experience() {
   );
 }
 
+/* REGISTRATION MODAL */
+
+const EMPTY_FORM = { firstName: "", lastName: "", phone: "", email: "" };
+
+function validate(v) {
+  const e = {};
+  if (!v.firstName.trim()) e.firstName = "Enter your first name.";
+  if (!v.lastName.trim()) e.lastName = "Enter your last name.";
+
+  const phone = v.phone.trim();
+  const digits = phone.replace(/\D/g, "");
+  if (!/^[+\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+    e.phone = "Enter a valid phone number.";
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) {
+    e.email = "Enter a valid email address.";
+  }
+  return e;
+}
+
+function Field({ id, label, error, inputRef, ...props }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        ref={inputRef}
+        aria-invalid={error ? "true" : "false"}
+        aria-describedby={error ? `${id}-err` : undefined}
+        {...props}
+      />
+      {error && (
+        <span className="field-err" id={`${id}-err`} role="alert">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function RegisterModal({ open, onClose }) {
+  const [step, setStep] = useState("form");
+  const [values, setValues] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  const firstRef = useRef(null);
+  const payRef = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  // Lock page scroll, close on Escape, restore focus when closed
+  useEffect(() => {
+    if (!open) return;
+
+    const opener = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (e) => {
+      if (e.key === "Escape") closeRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
+  }, [open]);
+
+  // Move focus to the right control on each step
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      (step === "form" ? firstRef.current : payRef.current)?.focus();
+    }, 60);
+    return () => clearTimeout(t);
+  }, [open, step]);
+
+  if (!open) return null;
+
+  const set = (key) => (e) => {
+    const value = e.target.value;
+    setValues((v) => ({ ...v, [key]: value }));
+    if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+
+    const found = validate(values);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+
+    setSubmitError("");
+
+    if (REGISTRATION_ENDPOINT) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(REGISTRATION_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            firstName: values.firstName.trim(),
+            lastName: values.lastName.trim(),
+            phone: values.phone.trim(),
+            email: values.email.trim(),
+            event: "CBRB 2027",
+            submittedAt: new Date().toISOString(),
+          }),
+        });
+        if (!res.ok) throw new Error("Request failed");
+      } catch {
+        setSubmitError("We couldn’t save your details. Please check your connection and try again.");
+        setSubmitting(false);
+        return;
+      }
+      setSubmitting(false);
+    }
+
+    setStep("pay");
+  };
+
+  const startOver = () => {
+    setValues(EMPTY_FORM);
+    setErrors({});
+    setStep("form");
+  };
+
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reg-title"
+      >
+        <button
+          type="button"
+          className="modal-x"
+          onClick={onClose}
+          aria-label="Close registration"
+        >
+          <Icon n="close" size={20} />
+        </button>
+
+        {step === "form" ? (
+          <Fragment>
+            <h2 id="reg-title">Reserve your seat</h2>
+            <p className="sub">Tell us who’s coming. It takes less than a minute.</p>
+
+            <form className="reg-form" onSubmit={submit} noValidate>
+              <div className="name-row">
+                <Field
+                  id="reg-first"
+                  label="First name"
+                  inputRef={firstRef}
+                  value={values.firstName}
+                  onChange={set("firstName")}
+                  error={errors.firstName}
+                  autoComplete="given-name"
+                  required
+                />
+                <Field
+                  id="reg-last"
+                  label="Last name"
+                  value={values.lastName}
+                  onChange={set("lastName")}
+                  error={errors.lastName}
+                  autoComplete="family-name"
+                  required
+                />
+              </div>
+
+              <Field
+                id="reg-phone"
+                label="Phone number"
+                type="tel"
+                inputMode="tel"
+                placeholder="+234 801 234 5678"
+                value={values.phone}
+                onChange={set("phone")}
+                error={errors.phone}
+                autoComplete="tel"
+                required
+              />
+
+              <Field
+                id="reg-email"
+                label="Email address"
+                type="email"
+                inputMode="email"
+                placeholder="you@example.com"
+                value={values.email}
+                onChange={set("email")}
+                error={errors.email}
+                autoComplete="email"
+                required
+              />
+
+              {submitError && (
+                <p className="form-err" role="alert">{submitError}</p>
+              )}
+
+              <button type="submit" className="btn" disabled={submitting}>
+                {submitting ? "Saving…" : "Continue"}
+                {!submitting && <Icon n="arrow" size={18} />}
+              </button>
+            </form>
+          </Fragment>
+        ) : (
+          <div className="done">
+            <span className="done-ic"><Icon n="check" size={30} /></span>
+
+            <h2 id="reg-title">Great Businesses starts with Positive Action.</h2>
+            <p>Click the Payment Button to Get Started.</p>
+
+            <a className="btn" href={PAYMENT_URL} ref={payRef}>
+              Get a Seat Now <Icon n="arrow" size={18} />
+            </a>
+
+            <button type="button" className="link-btn" onClick={startOver}>
+              Use different details
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function CBRB2027() {
   const [theme, toggle] = useTheme();
+  const [registerOpen, setRegisterOpen] = useState(false);
+
+  const openRegister = () => setRegisterOpen(true);
+  const closeRegister = () => setRegisterOpen(false);
 
   return (
     <Fragment>
-      <Nav theme={theme} toggle={toggle} />
+      <Nav theme={theme} toggle={toggle} onRegister={openRegister} />
 
-      <Hero />
+      <Hero onRegister={openRegister} />
 
       <section className="sec">
         <div className="wrap split">
@@ -556,6 +796,35 @@ export default function CBRB2027() {
         </div>
       </section>
 
+            <section className="sec surface" id="flyer">
+        <div className="wrap flyer-sec">
+          <div className="flyer-copy">
+            <h2>The Boardroom Masterclass.</h2>
+            <p className="lead">
+              A practical business growth experience for entrepreneurs, startup founders and business leaders.
+            </p>
+            <button type="button" className="btn" onClick={openRegister}>
+              Register for ₦5,000 <Icon n="arrow" size={18} />
+            </button>
+          </div>
+
+          <a
+            className="flyer-frame"
+            href="/cbrb-flyer.png"
+            target="_blank"
+            rel="noopener"
+            aria-label="Open the CBRB 2027 flyer at full size"
+          >
+            <img
+              src="/cbrb-flyer.png"
+              alt="CBRB 2027 Boardroom Masterclass flyer: Building Businesses That Scale, Attract Funding and Last. 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State. Ticket fee ₦5,000."
+              width="1122"
+              height="1402"
+              loading="lazy"
+            />
+          </a>
+        </div>
+      </section>
       <section className="sec">
         <div className="wrap spk">
           <div className="box">
@@ -577,11 +846,23 @@ export default function CBRB2027() {
               CBRB is organised by <b>Smartscale</b>, a technology and business development company helping businesses grow through strategy, innovation and technology.
             </p>
 
-            <div className="partner-logos">
-              <img src="/smartscale.png" alt="Smartscale" />
-              <img src="/starplux.png" alt="Starplux" />
-              <img src="/pal-j-press-africa.png" alt="Pal-J Press Africa" />
-              <img src="/Ighub.png" alt="IGHub" />
+          <div className="partner-logos">
+              <div className="plogo">
+                <img src="/smartscale.png" alt="Smartscale" />
+              </div>
+
+              <div className="plogo">
+                <img src="/starplux.png" alt="Starplux" />
+              </div>
+
+              <div className="plogo has-name">
+                <img src="/pal-j-press-africa.png" alt="" />
+                <span>Pal-J Press Africa</span>
+              </div>
+
+              <div className="plogo">
+                <img src="/Ighub.png" alt="IGHub" />
+              </div>
             </div>
           </div>
         </div>
@@ -605,7 +886,7 @@ export default function CBRB2027() {
       <section id="register" className="sec">
         <div className="wrap">
           <div className="cta">
-            <h2>Start building the business you want to become.</h2>
+            <h2>Start building your dream business.</h2>
             <p>
               Don’t wait until growth becomes difficult. Don’t wait until a funding opportunity appears. Don’t wait until your business becomes too complex.
             </p>
@@ -614,9 +895,9 @@ export default function CBRB2027() {
                 26 January 2027, 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria
               </b>
             </p>
-            <a className="btn light" href={REGISTER_URL}>
+            <button type="button" className="btn light" onClick={openRegister}>
               Register for ₦5,000 <Icon n="arrow" size={18} />
-            </a>
+            </button>
           </div>
         </div>
       </section>
@@ -626,6 +907,8 @@ export default function CBRB2027() {
           <b>CBRB 2027</b> is organised by Smartscale, with Starplux, Pal-J Press Africa and IGHub.
         </div>
       </footer>
+
+      <RegisterModal open={registerOpen} onClose={closeRegister} />
     </Fragment>
   );
 }
