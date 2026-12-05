@@ -230,7 +230,8 @@ a {
   z-index: 50;
 
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
 
   padding-inline: 24px;
   pointer-events: none;
@@ -366,6 +367,22 @@ a {
 .tbtn:hover {
   background: rgba(255,255,255,.2);
   transform: rotate(12deg);
+}
+
+/* MOBILE MENU BUTTON (hidden on desktop) */
+
+.tbtn.menu-btn {
+  display: none;
+}
+
+.tbtn.menu-btn:hover {
+  transform: none;
+}
+
+/* MOBILE DROPDOWN MENU (only shown on mobile) */
+
+.mobile-menu {
+  display: none;
 }
 
 /* REGISTER BUTTON */
@@ -1382,6 +1399,60 @@ footer b {
     display: none;
   }
 
+  .tbtn.menu-btn {
+    display: grid;
+  }
+
+  .mobile-menu {
+    pointer-events: auto;
+
+    display: grid;
+    gap: 4px;
+
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+
+    border-radius: 28px;
+
+    background: rgba(5, 0, 0, 0.96);
+
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 12px 40px -12px rgba(0,0,0,.55);
+
+    animation: swap .25s ease;
+  }
+
+  .mobile-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 52px;
+    padding: 0 20px;
+
+    border-radius: 18px;
+
+    color: rgba(255,255,255,.92);
+
+    font: 600 1.05rem var(--display);
+    letter-spacing: -.01em;
+    text-decoration: none;
+  }
+
+  .mobile-menu a svg {
+    color: var(--gold);
+  }
+
+  .mobile-menu a:hover,
+  .mobile-menu a:active {
+    background: rgba(255,255,255,.09);
+    color: #fff;
+  }
+
   .nav-actions {
     gap: 8px;
   }
@@ -1437,7 +1508,7 @@ footer b {
 
   .logo img {
     height: 42px;
-    max-width: 150px;
+    max-width: 120px;
   }
 
   .nav-actions {
@@ -1457,6 +1528,43 @@ footer b {
     font-size: 13px;
   }
 
+}
+
+/* =========================================================
+   21b. EXTRA-SMALL PHONES (320px - 360px)
+   ========================================================= */
+
+@media (max-width: 360px) {
+
+  .nav {
+    padding-inline: 8px;
+  }
+
+  .nav-in {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .logo img {
+    height: 36px;
+    max-width: 90px;
+  }
+
+  .nav-actions {
+    gap: 4px;
+  }
+
+  .tbtn {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .nav .nav-register {
+    height: 36px;
+    padding-inline: 12px;
+    font-size: 12.5px;
+  }
 }
 
 /* =========================================================
@@ -1489,7 +1597,8 @@ footer b {
   }
 
   .rise,
-  .panel {
+  .panel,
+  .mobile-menu {
     animation: none;
   }
 

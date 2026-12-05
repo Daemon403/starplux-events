@@ -18,6 +18,8 @@ const ICONS = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   plus: "M12 5v14M5 12h14",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6L6 18",
 };
 
 const Icon = ({ n, size = 22 }) => (
@@ -146,29 +148,96 @@ function Countdown() {
   );
 }
 
+const NAV_LINKS = [
+  ["#ready", "Focus areas"],
+  ["#experience", "Experience"],
+  ["#faq", "FAQ"],
+];
+
 function Nav({ theme, toggle }) {
+  const [open, setOpen] = useState(false);
+  const navRef = useRef(null);
+
+  const close = () => setOpen(false);
+
+  // Close the mobile menu on Escape, outside tap, or when the screen grows
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPointer = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) setOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 760) setOpen(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
+
   return (
-    <div className="nav">
+    <div className="nav" ref={navRef}>
       <nav className="nav-in" aria-label="Main">
-        <a className="logo" href="#top">
+        <a className="logo" href="#top" onClick={close}>
           <img src="/CBRB Logo.png" alt="CBRB 2027" />
         </a>
 
-        <a className="l" href="#ready">Focus areas</a>
-        <a className="l" href="#experience">Experience</a>
-        <a className="l" href="#faq">FAQ</a>
+        {/* Desktop and tablet links */}
+        <div className="nav-links">
+          {NAV_LINKS.map(([href, label]) => (
+            <a key={href} className="l" href={href}>{label}</a>
+          ))}
+        </div>
 
-        <button
-          className="tbtn"
-          onClick={toggle}
-          title="Toggle theme"
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-        >
-          {theme === "dark" ? "☀" : "☾"}
-        </button>
+        <div className="nav-actions">
+          <button
+            className="tbtn"
+            onClick={toggle}
+            title="Toggle theme"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
+            {theme === "dark" ? "☀" : "☾"}
+          </button>
 
-        <a className="btn sm" href={REGISTER_URL}>Register</a>
+          <a className="nav-register" href={REGISTER_URL} onClick={close}>
+            Register
+          </a>
+
+          {/* Mobile menu button (hidden on desktop) */}
+          <button
+            type="button"
+            className="tbtn menu-btn"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+          >
+            <Icon n={open ? "close" : "menu"} size={22} />
+          </button>
+        </div>
       </nav>
+
+      {/* Mobile dropdown menu */}
+      {open && (
+        <div className="mobile-menu" id="mobile-menu">
+          {NAV_LINKS.map(([href, label]) => (
+            <a key={href} href={href} onClick={close}>
+              {label}
+              <Icon n="arrow" size={18} />
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -213,7 +282,7 @@ function Hero() {
             <div className="t-rows">
               <div><span>Venue</span><b>10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State</b></div>
               <div><span>Time</span><b>10 A.M</b></div>
-              
+              <div><span>Format</span><b>Physical, with online options</b></div>
               <div><span>Registration</span><b>₦5,000</b></div>
             </div>
 
@@ -235,7 +304,8 @@ function Hero() {
  * - Mobile: the tab row also scrolls sideways to follow the active tab.
  * - Hovering (mouse) pauses; touch or keyboard interaction pauses for 7 seconds.
  * - Autoplay pauses when the browser tab is hidden.
- * - Autoplay is disabled when the user prefers reduced motion.
+ * - Works on touch devices: only touching the tab row pauses it, so
+ *   scrolling the page past the section never stops the autoplay.
  */
 
 function Experience() {
@@ -251,12 +321,8 @@ function Experience() {
 
   const [icon, title, text] = FORMATS[i];
 
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   // Autoplay only runs when all of these are true
-  const running = inView && !tabHidden && !hovering && !userPaused && !reducedMotion;
+  const running = inView && !tabHidden && !hovering && !userPaused;
 
   // Pause for 7s after a user interaction
   const pauseAutoplay = () => {
@@ -277,7 +343,7 @@ function Experience() {
 
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.35 }
+      { threshold: 0.2 }
     );
 
     observer.observe(el);
@@ -311,7 +377,12 @@ function Experience() {
       (tabRect.left - listRect.left) -
       (list.clientWidth - tabRect.width) / 2;
 
-    list.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    list.scrollTo({
+      left: Math.max(0, left),
+      behavior: reduce ? "auto" : "smooth",
+    });
   }, [i]);
 
   // 4. Pause while the browser tab is hidden
@@ -330,7 +401,6 @@ function Experience() {
       className="tabs experience-carousel"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovering(false)}
-      onPointerDown={(e) => e.pointerType !== "mouse" && pauseAutoplay()}
       onKeyDown={pauseAutoplay}
       aria-label="CBRB learning experiences"
     >
@@ -339,6 +409,7 @@ function Experience() {
         role="tablist"
         aria-label="Ways you will learn"
         ref={tablistRef}
+        onPointerDown={(e) => e.pointerType !== "mouse" && pauseAutoplay()}
       >
         {FORMATS.map(([, t], k) => (
           <button
