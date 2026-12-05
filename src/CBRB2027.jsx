@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, Fragment } from "react";
 import "./cbrb-2027.css";
 
@@ -214,7 +213,7 @@ function Hero() {
             <div className="t-rows">
               <div><span>Venue</span><b>10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State</b></div>
               <div><span>Time</span><b>10 A.M</b></div>
-              <div><span>Format</span><b>Physical, with online options</b></div>
+              
               <div><span>Registration</span><b>₦5,000</b></div>
             </div>
 
@@ -229,34 +228,41 @@ function Hero() {
 }
 
 /*
- * EXPERIENCE SECTION ONLY
+ * EXPERIENCE SECTION
  *
- * - Automatically changes the active experience.
- * - Mobile tab navigation scrolls horizontally.
- * - Desktop automatically changes the content panel.
- * - User interaction pauses autoplay for 7 seconds.
+ * - Autoplay starts only when the section scrolls into view.
+ * - Desktop: the active tab and content panel change automatically.
+ * - Mobile: the tab row also scrolls sideways to follow the active tab.
+ * - Hovering (mouse) pauses; touch or keyboard interaction pauses for 7 seconds.
  * - Autoplay pauses when the browser tab is hidden.
+ * - Autoplay is disabled when the user prefers reduced motion.
  */
 
 function Experience() {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
 
+  const rootRef = useRef(null);
   const tablistRef = useRef(null);
   const pauseTimerRef = useRef(null);
 
   const [icon, title, text] = FORMATS[i];
 
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Autoplay only runs when all of these are true
+  const running = inView && !tabHidden && !hovering && !userPaused && !reducedMotion;
+
+  // Pause for 7s after a user interaction
   const pauseAutoplay = () => {
-    setPaused(true);
-
-    if (pauseTimerRef.current) {
-      clearTimeout(pauseTimerRef.current);
-    }
-
-    pauseTimerRef.current = setTimeout(() => {
-      setPaused(false);
-    }, 7000);
+    setUserPaused(true);
+    clearTimeout(pauseTimerRef.current);
+    pauseTimerRef.current = setTimeout(() => setUserPaused(false), 7000);
   };
 
   const selectExperience = (index) => {
@@ -264,75 +270,68 @@ function Experience() {
     pauseAutoplay();
   };
 
-  // Automatically move to the next experience.
+  // 1. Detect when the section is on screen
   useEffect(() => {
-    if (paused) return;
+    const el = rootRef.current;
+    if (!el) return;
 
-    const interval = setInterval(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // 2. Advance to the next experience (timer resets whenever i changes)
+  useEffect(() => {
+    if (!running) return;
+
+    const id = setTimeout(() => {
       setI((current) => (current + 1) % FORMATS.length);
     }, 4500);
 
-    return () => clearInterval(interval);
-  }, [paused]);
+    return () => clearTimeout(id);
+  }, [running, i]);
 
-  // Keep the active tab visible on mobile.
+  // 3. On mobile, scroll the tab row sideways (not the whole page)
   useEffect(() => {
-    if (!tablistRef.current) return;
+    const list = tablistRef.current;
+    if (!list || !window.matchMedia("(max-width: 900px)").matches) return;
 
-    if (window.matchMedia("(max-width: 900px)").matches) {
-      const activeTab = tablistRef.current.querySelector(
-        `[data-experience-index="${i}"]`
-      );
+    const tab = list.querySelector(`[data-experience-index="${i}"]`);
+    if (!tab) return;
 
-      activeTab?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
+    const listRect = list.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+
+    const left =
+      list.scrollLeft +
+      (tabRect.left - listRect.left) -
+      (list.clientWidth - tabRect.width) / 2;
+
+    list.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [i]);
 
-  // Clean up pause timer when the component unmounts.
+  // 4. Pause while the browser tab is hidden
   useEffect(() => {
-    return () => {
-      if (pauseTimerRef.current) {
-        clearTimeout(pauseTimerRef.current);
-      }
-    };
+    const onVisibility = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  // Pause when the browser tab is not visible.
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setPaused(true);
-      } else {
-        setPaused(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }, []);
+  // 5. Cleanup
+  useEffect(() => () => clearTimeout(pauseTimerRef.current), []);
 
   return (
     <div
+      ref={rootRef}
       className="tabs experience-carousel"
-      onPointerDown={pauseAutoplay}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHovering(false)}
+      onPointerDown={(e) => e.pointerType !== "mouse" && pauseAutoplay()}
       onKeyDown={pauseAutoplay}
-      onWheel={pauseAutoplay}
-      onMouseEnter={pauseAutoplay}
-      onMouseLeave={() => {
-        if (pauseTimerRef.current) {
-          clearTimeout(pauseTimerRef.current);
-        }
-        setPaused(false);
-      }}
-      onFocusCapture={pauseAutoplay}
-      onTouchStart={pauseAutoplay}
       aria-label="CBRB learning experiences"
     >
       <div
@@ -371,15 +370,11 @@ function Experience() {
         </div>
 
         <h3>{title}</h3>
-
         <p>{text}</p>
 
         <div className="experience-progress" aria-hidden="true">
           {FORMATS.map((format, index) => (
-            <span
-              key={format[1]}
-              className={index === i ? "active" : ""}
-            />
+            <span key={format[1]} className={index === i ? "active" : ""} />
           ))}
         </div>
       </div>

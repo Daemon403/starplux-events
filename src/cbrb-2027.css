@@ -1,4 +1,3 @@
-
 /* =========================================================
    CBRB 2027 · OFFICIAL BRAND STYLESHEET
    Purple · Navy Blue · Gold
@@ -923,6 +922,27 @@ a {
   color: var(--gold);
 }
 
+/* PROGRESS INDICATOR (inside the experience panel) */
+
+.experience-progress {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.experience-progress span {
+  height: 4px;
+  width: 28px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.2);
+  transition: background .3s, width .3s;
+}
+
+.experience-progress span.active {
+  width: 48px;
+  background: var(--gold);
+}
+
 @keyframes swap {
   from {
     opacity: 0;
@@ -1303,11 +1323,21 @@ footer b {
     flex-direction: row;
     overflow-x: auto;
     padding-bottom: 4px;
+
+    /* Smooth, snap-friendly horizontal scrolling for autoplay */
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tablist::-webkit-scrollbar {
+    display: none;
   }
 
   .tab {
     flex: 0 0 auto;
     white-space: nowrap;
+    scroll-snap-align: center;
   }
 
   .takes {
@@ -1468,7 +1498,8 @@ footer b {
   summary svg,
   .nav a.l,
   .tbtn,
-  .partner-logos img {
+  .partner-logos img,
+  .experience-progress span {
     transition: none;
   }
 
