@@ -1691,8 +1691,8 @@ footer b {
   }
 
   .logo img {
-    height: 48px;
-    max-width: 190px;
+    height: 60px;
+    max-width: 220px;
   }
 
   .nav-links {
@@ -1807,8 +1807,8 @@ footer b {
   }
 
   .logo img {
-    height: 42px;
-    max-width: 120px;
+    height: 56px;
+    max-width: 100%;
   }
 
   .nav-actions {
@@ -1846,8 +1846,8 @@ footer b {
   }
 
   .logo img {
-    height: 36px;
-    max-width: 90px;
+    height: 48px;
+    max-width: 100%;
   }
 
   .nav-actions {

@@ -284,7 +284,7 @@ function Hero({ onRegister }) {
             </div>
 
             <div className="t-date">
-              <b>26</b>
+              <b>25</b>
               <span>January<br />2027</span>
             </div>
 
@@ -892,7 +892,7 @@ export default function CBRB2027() {
             </p>
             <p>
               <b style={{ color: "#fff" }}>
-                26 January 2027, 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria
+                25 January 2027, 10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State, Nigeria
               </b>
             </p>
             <button type="button" className="btn light" onClick={openRegister}>
