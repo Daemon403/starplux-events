@@ -1,5 +1,5 @@
 
-import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import "./cbrb-2027.css";
 
 const REGISTER_URL = "#register"; // Replace with your registration/payment link
@@ -47,64 +47,20 @@ const PAINS = [
 ];
 
 const PILLARS = [
-  [
-    "structure",
-    "Business structure and systems",
-    "Build a business that doesn’t depend entirely on the founder: processes, clear responsibilities, team management and delegation.",
-  ],
-  [
-    "funding",
-    "Funding and investment readiness",
-    "Understand financial documentation, business structure and what investors and funding institutions look for.",
-  ],
-  [
-    "finance",
-    "Financial management and control",
-    "Sales are not profit. Manage income, expenses and cash flow, and reduce financial leakages.",
-  ],
-  [
-    "tech",
-    "Technology, AI and automation",
-    "Use software, AI and automation to improve productivity and simplify operations.",
-  ],
-  [
-    "growth",
-    "Strategic business growth",
-    "Approach expansion, improve operational efficiency and strengthen your market position.",
-  ],
+  ["structure", "Business structure and systems", "Build a business that doesn’t depend entirely on the founder: processes, clear responsibilities, team management and delegation."],
+  ["funding", "Funding and investment readiness", "Understand financial documentation, business structure and what investors and funding institutions look for."],
+  ["finance", "Financial management and control", "Sales are not profit. Manage income, expenses and cash flow, and reduce financial leakages."],
+  ["tech", "Technology, AI and automation", "Use software, AI and automation to improve productivity and simplify operations."],
+  ["growth", "Strategic business growth", "Approach expansion, improve operational efficiency and strengthen your market position."],
 ];
 
 const FORMATS = [
-  [
-    "mic",
-    "Business masterclasses",
-    "Learn directly from experienced business leaders, industry experts and successful entrepreneurs sharing practical knowledge from their fields.",
-  ],
-  [
-    "tool",
-    "Practical workshops",
-    "Go beyond theory. Hands-on sessions to examine your business, identify gaps and work through practical challenges.",
-  ],
-  [
-    "panel",
-    "Expert panels",
-    "Hear different perspectives on business growth, investment readiness, technology, leadership and the realities of building sustainable businesses.",
-  ],
-  [
-    "chat",
-    "Business consultations",
-    "Discuss your business challenges, receive guidance and gain insights that help you make better decisions.",
-  ],
-  [
-    "users",
-    "Networking and partnerships",
-    "Connect with entrepreneurs, professionals and business leaders. Build relationships that lead to partnerships, referrals and new business.",
-  ],
-  [
-    "spark",
-    "Technology demos",
-    "See how technology solves real business problems, with demonstrations of business tools including Starplux.",
-  ],
+  ["mic", "Business masterclasses", "Learn directly from experienced business leaders, industry experts and successful entrepreneurs sharing practical knowledge from their fields."],
+  ["tool", "Practical workshops", "Go beyond theory. Hands-on sessions to examine your business, identify gaps and work through practical challenges."],
+  ["panel", "Expert panels", "Hear different perspectives on business growth, investment readiness, technology, leadership and the realities of building sustainable businesses."],
+  ["chat", "Business consultations", "Discuss your business challenges, receive guidance and gain insights that help you make better decisions."],
+  ["users", "Networking and partnerships", "Connect with entrepreneurs, professionals and business leaders. Build relationships that lead to partnerships, referrals and new business."],
+  ["spark", "Technology demos", "See how technology solves real business problems, with demonstrations of business tools including Starplux."],
 ];
 
 const TAKEAWAYS = [
@@ -120,120 +76,53 @@ const TAKEAWAYS = [
 ];
 
 const AUDIENCE = [
-  [
-    "Startup founders",
-    "You have started building. Now you need the right foundations, systems and strategies to grow sustainably.",
-  ],
-  [
-    "SME owners",
-    "You want better systems, stronger financial control, improved team management and the capacity to scale.",
-  ],
-  [
-    "Established business owners",
-    "You want to improve efficiency, strengthen your organisation, embrace technology and prepare for expansion.",
-  ],
-  [
-    "Aspiring entrepreneurs",
-    "You want to avoid common mistakes and build a stronger foundation from the beginning.",
-  ],
-  [
-    "Executives and professionals",
-    "You want to deepen your understanding of operations, leadership, strategy and enterprise development.",
-  ],
+  ["Startup founders", "You have started building. Now you need the right foundations, systems and strategies to grow sustainably."],
+  ["SME owners", "You want better systems, stronger financial control, improved team management and the capacity to scale."],
+  ["Established business owners", "You want to improve efficiency, strengthen your organisation, embrace technology and prepare for expansion."],
+  ["Aspiring entrepreneurs", "You want to avoid common mistakes and build a stronger foundation from the beginning."],
+  ["Executives and professionals", "You want to deepen your understanding of operations, leadership, strategy and enterprise development."],
 ];
 
 const FAQS = [
-  [
-    "What is CBRB?",
-    "The Capacity Building Reinvention Bootcamp is a practical business growth and capacity-building programme organised by Smartscale to equip entrepreneurs and business owners with knowledge, tools and strategies for building sustainable businesses.",
-  ],
-  [
-    "When and where is it?",
-    "26 January 2027 in Aba, Abia State, Nigeria. Venue details will be sent to registered participants.",
-  ],
+  ["What is CBRB?", "The Capacity Building Reinvention Bootcamp is a practical business growth and capacity-building programme organised by Smartscale to equip entrepreneurs and business owners with knowledge, tools and strategies for building sustainable businesses."],
+  ["When and where is it?", "26 January 2027 in Aba, Abia State, Nigeria. Venue details will be sent to registered participants."],
   ["How much is registration?", "₦5,000 per participant."],
-  [
-    "Will there be online participation?",
-    "The primary event is physical. Online participation is being explored for selected sessions and speakers. Details will be announced.",
-  ],
-  [
-    "Who can attend?",
-    "Startup founders, aspiring entrepreneurs, SME owners, established business owners, professionals and executives.",
-  ],
-  [
-    "Will I receive learning materials?",
-    "Yes. Workbooks and templates are part of the planned participant experience.",
-  ],
-  [
-    "Will there be networking?",
-    "Yes. Connect with entrepreneurs, business leaders, professionals and potential partners.",
-  ],
-  [
-    "Will speakers be announced beforehand?",
-    "Yes. Speaker announcements and programme updates will be shared through the official CBRB channels.",
-  ],
-  [
-    "How do I register?",
-    "Select any Register button, complete the registration and follow the payment instructions to secure your place.",
-  ],
+  ["Will there be online participation?", "The primary event is physical. Online participation is being explored for selected sessions and speakers. Details will be announced."],
+  ["Who can attend?", "Startup founders, aspiring entrepreneurs, SME owners, established business owners, professionals and executives."],
+  ["Will I receive learning materials?", "Yes. Workbooks and templates are part of the planned participant experience."],
+  ["Will there be networking?", "Yes. Connect with entrepreneurs, business leaders, professionals and potential partners."],
+  ["Will speakers be announced beforehand?", "Yes. Speaker announcements and programme updates will be shared through the official CBRB channels."],
+  ["How do I register?", "Select any Register button, complete the registration and follow the payment instructions to secure your place."],
 ];
 
-/* =========================================================
-   THEME MANAGEMENT
-   ========================================================= */
-
 function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return (
-        localStorage.getItem("cbrb-theme") ||
-        document.documentElement.getAttribute("data-theme") ||
-        "light"
-      );
-    } catch {
-      return "light";
-    }
-  });
+  const [theme, setTheme] = useState(
+    () => document.documentElement.getAttribute("data-theme") || "light"
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-
     try {
       localStorage.setItem("cbrb-theme", theme);
-    } catch {
-      // Continue without local storage.
-    }
+    } catch {}
   }, [theme]);
 
-  const toggle = () => {
-    setTheme((current) =>
-      current === "dark" ? "light" : "dark"
-    );
-  };
-
-  return [theme, toggle];
+  return [
+    theme,
+    () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+  ];
 }
 
-/* =========================================================
-   COUNTDOWN
-   ========================================================= */
-
 function Countdown() {
-  const target = new Date(
-    "2027-01-26T09:00:00+01:00"
-  ).getTime();
-
+  const target = new Date("2027-01-26T09:00:00+01:00").getTime();
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  let remaining = Math.max(0, target - now);
+  let d = Math.max(0, target - now);
 
   const units = [
     ["days", 864e5],
@@ -241,17 +130,16 @@ function Countdown() {
     ["mins", 6e4],
     ["secs", 1e3],
   ].map(([label, ms]) => {
-    const value = Math.floor(remaining / ms);
-    remaining -= value * ms;
-
-    return [label, value];
+    const n = Math.floor(d / ms);
+    d -= n * ms;
+    return [label, n];
   });
 
   return (
     <div className="count" aria-label="Time until the event">
-      {units.map(([label, value]) => (
+      {units.map(([label, n]) => (
         <div key={label}>
-          <b>{String(value).padStart(2, "0")}</b>
+          <b>{String(n).padStart(2, "0")}</b>
           <small>{label}</small>
         </div>
       ))}
@@ -259,131 +147,60 @@ function Countdown() {
   );
 }
 
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
-
 function Nav({ theme, toggle }) {
   return (
     <div className="nav">
-      <nav className="nav-in" aria-label="Main navigation">
-
-        {/* Brand */}
-        <a
-          className="logo"
-          href="#top"
-          aria-label="CBRB 2027 Home"
-        >
-          <img
-            src="/CBRB Logo.png"
-            alt="CBRB 2027"
-          />
+      <nav className="nav-in" aria-label="Main">
+        <a className="logo" href="#top">
+          <img src="/CBRB Logo.png" alt="CBRB 2027" />
         </a>
 
-        {/* Navigation links */}
-        <div className="nav-links">
-          <a className="l" href="#ready">
-            Focus areas
-          </a>
+        <a className="l" href="#ready">Focus areas</a>
+        <a className="l" href="#experience">Experience</a>
+        <a className="l" href="#faq">FAQ</a>
 
-          <a className="l" href="#experience">
-            Experience
-          </a>
+        <button
+          className="tbtn"
+          onClick={toggle}
+          title="Toggle theme"
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+        >
+          {theme === "dark" ? "☀" : "☾"}
+        </button>
 
-          <a className="l" href="#faq">
-            FAQ
-          </a>
-        </div>
-
-        {/* Navigation actions */}
-        <div className="nav-actions">
-          <button
-            className="tbtn"
-            type="button"
-            onClick={toggle}
-            title="Toggle theme"
-            aria-label={`Switch to ${
-              theme === "dark" ? "light" : "dark"
-            } theme`}
-          >
-            {theme === "dark" ? "☀" : "☾"}
-          </button>
-
-          <a
-            className="btn sm nav-register"
-            href={REGISTER_URL}
-          >
-            Register
-          </a>
-        </div>
-
+        <a className="btn sm" href={REGISTER_URL}>Register</a>
       </nav>
     </div>
   );
 }
 
-/* =========================================================
-   ANIMATION HELPER
-   ========================================================= */
-
-const d = (seconds) => ({
-  "--d": `${seconds}s`,
-});
-
-/* =========================================================
-   HERO SECTION
-   ========================================================= */
+const d = (s) => ({ "--d": `${s}s` });
 
 function Hero() {
   return (
     <header className="hero" id="top">
       <div className="wrap">
         <div className="hero-grid">
-
           <div>
-            <span
-              className="badge rise"
-              style={d(0)}
-            >
+            <span className="badge rise" style={d(0)}>
               Capacity Building Reinvention Bootcamp 2027
             </span>
 
-            <h1
-              className="rise"
-              style={d(0.08)}
-            >
-              You’ve built the business. Now build the systems
-              that take it further.
+            <h1 className="rise" style={d(0.08)}>
+              You’ve built the business. Now build the systems that take it further.
             </h1>
 
-            <p
-              className="lead rise"
-              style={d(0.16)}
-            >
-              The Boardroom Masterclass: a practical day on
-              building businesses that scale, attract funding
-              and last.
+            <p className="lead rise" style={d(0.16)}>
+              The Boardroom Masterclass: a practical day on building businesses that scale, attract funding and last.
             </p>
 
-            <div
-              className="cta-row rise"
-              style={d(0.24)}
-            >
-              <a className="btn" href={REGISTER_URL}>
-                Register for ₦5,000
-              </a>
-
-              <a className="btn ghost" href="#ready">
-                See what we cover
-              </a>
+            <div className="cta-row rise" style={d(0.24)}>
+              <a className="btn" href={REGISTER_URL}>Register for ₦5,000</a>
+              <a className="btn ghost" href="#ready">See what we cover</a>
             </div>
           </div>
 
-          <aside
-            className="ticket rise"
-            style={d(0.3)}
-            aria-label="Event details"
-          >
+          <aside className="ticket rise" style={d(0.3)} aria-label="Event details">
             <div className="t-top">
               <span>CBRB 2027</span>
               <span>Boardroom Masterclass</span>
@@ -391,85 +208,162 @@ function Hero() {
 
             <div className="t-date">
               <b>26</b>
-              <span>
-                January
-                <br />
-                2027
-              </span>
+              <span>January<br />2027</span>
             </div>
 
             <div className="t-rows">
-              <div>
-                <span>Venue</span>
-                <b>
-                  10 Calabar Street, Off Aba-Owerri Road,
-                  Aba, Abia State
-                </b>
-              </div>
-
-              <div>
-                <span>Time</span>
-                <b>10 A.M</b>
-              </div>
-
-              <div>
-                <span>Format</span>
-                <b>Physical, with online options</b>
-              </div>
-
-              <div>
-                <span>Registration</span>
-                <b>₦5,000</b>
-              </div>
+              <div><span>Venue</span><b>10 Calabar Street, Off Aba-Owerri Road, Aba, Abia State</b></div>
+              <div><span>Time</span><b>10 A.M</b></div>
+              <div><span>Format</span><b>Physical, with online options</b></div>
+              <div><span>Registration</span><b>₦5,000</b></div>
             </div>
 
             <Countdown />
 
-            <a className="btn" href={REGISTER_URL}>
-              Secure your place
-            </a>
+            <a className="btn" href={REGISTER_URL}>Secure your place</a>
           </aside>
-
         </div>
       </div>
     </header>
   );
 }
 
-/* =========================================================
-   EXPERIENCE TABS
-   ========================================================= */
+/*
+ * EXPERIENCE SECTION ONLY
+ *
+ * - Automatically changes the active experience.
+ * - Mobile tab navigation scrolls horizontally.
+ * - Desktop automatically changes the content panel.
+ * - User interaction pauses autoplay for 7 seconds.
+ * - Autoplay pauses when the browser tab is hidden.
+ */
 
 function Experience() {
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const tablistRef = useRef(null);
+  const pauseTimerRef = useRef(null);
 
   const [icon, title, text] = FORMATS[i];
 
-  return (
-    <div className="tabs">
+  const pauseAutoplay = () => {
+    setPaused(true);
 
+    if (pauseTimerRef.current) {
+      clearTimeout(pauseTimerRef.current);
+    }
+
+    pauseTimerRef.current = setTimeout(() => {
+      setPaused(false);
+    }, 7000);
+  };
+
+  const selectExperience = (index) => {
+    setI(index);
+    pauseAutoplay();
+  };
+
+  // Automatically move to the next experience.
+  useEffect(() => {
+    if (paused) return;
+
+    const interval = setInterval(() => {
+      setI((current) => (current + 1) % FORMATS.length);
+    }, 4500);
+
+    return () => clearInterval(interval);
+  }, [paused]);
+
+  // Keep the active tab visible on mobile.
+  useEffect(() => {
+    if (!tablistRef.current) return;
+
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      const activeTab = tablistRef.current.querySelector(
+        `[data-experience-index="${i}"]`
+      );
+
+      activeTab?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  }, [i]);
+
+  // Clean up pause timer when the component unmounts.
+  useEffect(() => {
+    return () => {
+      if (pauseTimerRef.current) {
+        clearTimeout(pauseTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Pause when the browser tab is not visible.
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        setPaused(true);
+      } else {
+        setPaused(false);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
+  return (
+    <div
+      className="tabs experience-carousel"
+      onPointerDown={pauseAutoplay}
+      onKeyDown={pauseAutoplay}
+      onWheel={pauseAutoplay}
+      onMouseEnter={pauseAutoplay}
+      onMouseLeave={() => {
+        if (pauseTimerRef.current) {
+          clearTimeout(pauseTimerRef.current);
+        }
+        setPaused(false);
+      }}
+      onFocusCapture={pauseAutoplay}
+      onTouchStart={pauseAutoplay}
+      aria-label="CBRB learning experiences"
+    >
       <div
         className="tablist"
         role="tablist"
         aria-label="Ways you will learn"
+        ref={tablistRef}
       >
-        {FORMATS.map(([, label], index) => (
+        {FORMATS.map(([, t], k) => (
           <button
-            key={label}
+            key={t}
             type="button"
             role="tab"
+            id={`experience-tab-${k}`}
+            data-experience-index={k}
+            aria-selected={k === i}
+            aria-controls="experience-panel"
+            tabIndex={k === i ? 0 : -1}
             className="tab"
-            aria-selected={index === i}
-            onClick={() => setI(index)}
+            onClick={() => selectExperience(k)}
           >
-            {label}
+            {t}
           </button>
         ))}
       </div>
 
       <div
         className="panel"
+        id="experience-panel"
         role="tabpanel"
+        aria-labelledby={`experience-tab-${i}`}
         key={i}
       >
         <div className="ic">
@@ -479,213 +373,134 @@ function Experience() {
         <h3>{title}</h3>
 
         <p>{text}</p>
-      </div>
 
+        <div className="experience-progress" aria-hidden="true">
+          {FORMATS.map((format, index) => (
+            <span
+              key={format[1]}
+              className={index === i ? "active" : ""}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
-
-/* =========================================================
-   MAIN PAGE
-   ========================================================= */
 
 export default function CBRB2027() {
   const [theme, toggle] = useTheme();
 
   return (
     <Fragment>
-
-      <Nav
-        theme={theme}
-        toggle={toggle}
-      />
+      <Nav theme={theme} toggle={toggle} />
 
       <Hero />
 
-      {/* BUSINESS CHALLENGES */}
-
       <section className="sec">
         <div className="wrap split">
-
           <div className="sticky">
-            <h2>
-              Your business is growing. But is it built to scale?
-            </h2>
-
+            <h2>Your business is growing. But is it built to scale?</h2>
             <p className="lead">
-              Getting customers is one thing. Serving them
-              consistently, managing operations, protecting
-              profit and growing without everything depending
-              on you is another. Does any of this sound familiar?
+              Getting customers is one thing. Serving them consistently, managing operations, protecting profit and growing without everything depending on you is another. Does any of this sound familiar?
             </p>
           </div>
 
           <div>
             <ul className="pains">
-              {PAINS.map((pain) => (
-                <li key={pain}>{pain}</li>
-              ))}
+              {PAINS.map((p) => <li key={p}>{p}</li>)}
             </ul>
 
             <p className="reframe">
-              <b>These aren’t signs of failure.</b> They’re signs
-              your business needs a better structure for its
-              next stage. You don’t just need more customers.
-              You need a business that’s ready to handle growth.
+              <b>These aren’t signs of failure.</b> They’re signs your business needs a better structure for its next stage. You don’t just need more customers. You need a business that’s ready to handle growth.
             </p>
           </div>
-
         </div>
       </section>
 
-      {/* FOCUS AREAS */}
-
-      <section
-        id="ready"
-        className="sec surface"
-      >
+      <section id="ready" className="sec surface">
         <div className="wrap">
-
           <div className="head">
-            <h2>
-              Is your business ready for its next level?
-            </h2>
-
+            <h2>Is your business ready for its next level?</h2>
             <p className="lead">
-              Five areas decide whether a business can move
-              from where it is to something much bigger.
+              Five areas decide whether a business can move from where it is to something much bigger.
             </p>
           </div>
 
           <div className="bento">
-            {PILLARS.map(([icon, title, text], index) => (
+            {PILLARS.map(([icon, title, text], k) => (
               <article
                 key={title}
-                className={`bx ${
-                  index === 0
-                    ? "big"
-                    : index === 1
-                    ? "wide"
-                    : ""
-                }`}
+                className={`bx ${k === 0 ? "big" : k === 1 ? "wide" : ""}`}
               >
-                <div className="ic">
-                  <Icon n={icon} size={24} />
-                </div>
-
+                <div className="ic"><Icon n={icon} size={24} /></div>
                 <h3>{title}</h3>
-
                 <p>{text}</p>
               </article>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* EXPERIENCE */}
-
-      <section
-        id="experience"
-        className="sec dark"
-      >
+      <section id="experience" className="sec dark">
         <div className="wrap">
-
           <div className="head">
-            <h2>
-              More than talks. A practical business experience.
-            </h2>
-
+            <h2>More than talks. A practical business experience.</h2>
             <p className="lead">
-              Learn, ask questions, examine real challenges
-              and make connections that matter.
+              Learn, ask questions, examine real challenges and make connections that matter.
             </p>
           </div>
 
           <Experience />
-
         </div>
       </section>
 
-      {/* TAKEAWAYS */}
-
       <section className="sec">
         <div className="wrap">
-
           <div className="head">
             <h2>Leave better equipped to build.</h2>
-
             <p className="lead">
-              Not just notes from a conference. Resources,
-              insights and connections you can take back
-              into your business.
+              Not just notes from a conference. Resources, insights and connections you can take back into your business.
             </p>
           </div>
 
           <ul className="takes">
-            {TAKEAWAYS.map((takeaway) => (
-              <li key={takeaway}>
-                <span className="tick">
-                  <Icon n="check" size={15} />
-                </span>
-
-                {takeaway}
+            {TAKEAWAYS.map((t) => (
+              <li key={t}>
+                <span className="tick"><Icon n="check" size={15} /></span>
+                {t}
               </li>
             ))}
           </ul>
-
         </div>
       </section>
-
-      {/* AUDIENCE */}
 
       <section className="sec surface">
         <div className="wrap">
-
           <div className="head">
-            <h2>
-              If you’re serious about building something
-              sustainable, this is for you.
-            </h2>
+            <h2>If you’re serious about building something sustainable, this is for you.</h2>
           </div>
 
           <ul className="aud">
-            {AUDIENCE.map(([title, description]) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{description}</p>
+            {AUDIENCE.map(([t, p]) => (
+              <li key={t}>
+                <h3>{t}</h3>
+                <p>{p}</p>
               </li>
             ))}
           </ul>
-
         </div>
       </section>
 
-      {/* SPEAKERS AND PARTNERS */}
-
       <section className="sec">
         <div className="wrap spk">
-
           <div className="box">
-            <h2>
-              Meet the people building the future of business.
-            </h2>
-
+            <h2>Meet the people building the future of business.</h2>
             <p>
-              Experienced professionals, leaders and
-              entrepreneurs across management, finance,
-              investment, technology, innovation and
-              enterprise development.
+              Experienced professionals, leaders and entrepreneurs across management, finance, investment, technology, innovation and enterprise development.
             </p>
 
-            <div
-              className="avs"
-              aria-hidden="true"
-            >
-              <span>?</span>
-              <span>?</span>
-              <span>?</span>
-              <span>?</span>
+            <div className="avs" aria-hidden="true">
+              <span>?</span><span>?</span><span>?</span><span>?</span>
             </div>
 
             <p>Speaker announcements are coming soon.</p>
@@ -693,112 +508,59 @@ export default function CBRB2027() {
 
           <div className="box">
             <h2>Powered by partnership.</h2>
-
             <p>
-              CBRB is organised by <b>Smartscale</b>, a
-              technology and business development company
-              helping businesses grow through strategy,
-              innovation and technology.
+              CBRB is organised by <b>Smartscale</b>, a technology and business development company helping businesses grow through strategy, innovation and technology.
             </p>
 
             <div className="partner-logos">
-              <img
-                src="/smartscale.png"
-                alt="Smartscale"
-              />
-
-              <img
-                src="/starplux.png"
-                alt="Starplux"
-              />
-
-              <img
-                src="/pal-j-press-africa.png"
-                alt="Pal-J Press Africa"
-              />
-
-              <img
-                src="/Ighub.png"
-                alt="IGHub"
-              />
+              <img src="/smartscale.png" alt="Smartscale" />
+              <img src="/starplux.png" alt="Starplux" />
+              <img src="/pal-j-press-africa.png" alt="Pal-J Press Africa" />
+              <img src="/Ighub.png" alt="IGHub" />
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* FAQ */}
-
-      <section
-        id="faq"
-        className="sec surface"
-      >
+      <section id="faq" className="sec surface">
         <div className="wrap faq">
-
           <div className="head">
             <h2>Questions, answered.</h2>
           </div>
 
-          {FAQS.map(([question, answer]) => (
-            <details key={question}>
-              <summary>
-                {question}
-                <Icon n="plus" size={24} />
-              </summary>
-
-              <p>{answer}</p>
+          {FAQS.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}<Icon n="plus" size={24} /></summary>
+              <p>{a}</p>
             </details>
           ))}
-
         </div>
       </section>
 
-      {/* REGISTRATION CTA */}
-
-      <section
-        id="register"
-        className="sec"
-      >
+      <section id="register" className="sec">
         <div className="wrap">
-
           <div className="cta">
-            <h2>
-              Start building the business you want to become.
-            </h2>
-
+            <h2>Start building the business you want to become.</h2>
             <p>
-              Don’t wait until growth becomes difficult.
-              Don’t wait until a funding opportunity appears.
-              Don’t wait until your business becomes too complex.
+              Don’t wait until growth becomes difficult. Don’t wait until a funding opportunity appears. Don’t wait until your business becomes too complex.
             </p>
-
             <p>
               <b style={{ color: "#fff" }}>
                 26 January 2027, Aba, Abia State, Nigeria
               </b>
             </p>
-
-            <a
-              className="btn light"
-              href={REGISTER_URL}
-            >
-              Register for ₦5,000
-              <Icon n="arrow" size={18} />
+            <a className="btn light" href={REGISTER_URL}>
+              Register for ₦5,000 <Icon n="arrow" size={18} />
             </a>
           </div>
-
         </div>
       </section>
 
-      {/* FOOTER */}
-
       <footer>
         <div className="wrap">
-          <b>CBRB 2027</b> is organised by Smartscale,
-          with Starplux, Pal-J Press Africa and IGHub.
+          <b>CBRB 2027</b> is organised by Smartscale, with Starplux, Pal-J Press Africa and IGHub.
         </div>
       </footer>
-
     </Fragment>
   );
 }
